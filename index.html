@@ -10,6 +10,7 @@
 * {
   box-sizing: border-box;
 }
+
 body {
   margin: 0;
   background: #ffffff;
@@ -20,26 +21,32 @@ body {
   justify-content: center;
   align-items: center;
 }
+
 #app {
   width: 92%;
   max-width: 720px;
   padding: 30px;
   text-align: center;
 }
+
 h1 {
   font-size: 30px;
   margin-bottom: 25px;
 }
+
 h2 {
   font-size: 23px;
 }
+
 p, li {
   font-size: 17px;
   line-height: 1.7;
 }
+
 .information {
   text-align: left;
 }
+
 button {
   background: #222222;
   color: white;
@@ -50,10 +57,12 @@ button {
   cursor: pointer;
   margin-top: 20px;
 }
+
 button:disabled {
   background: #cccccc;
   cursor: not-allowed;
 }
+
 .consent {
   display: flex;
   gap: 12px;
@@ -65,11 +74,13 @@ button:disabled {
   margin-top: 25px;
   line-height: 1.6;
 }
+
 input[type="checkbox"] {
   width: 20px;
   height: 20px;
   flex-shrink: 0;
 }
+
 input[type="text"] {
   width: 100%;
   max-width: 300px;
@@ -78,14 +89,17 @@ input[type="text"] {
   border: 1px solid #aaaaaa;
   border-radius: 6px;
 }
+
 .stimulus {
   font-size: 64px;
   font-weight: 400;
 }
+
 #timer {
   font-size: 40px;
   font-variant-numeric: tabular-nums;
 }
+
 textarea {
   width: 100%;
   height: 220px;
@@ -96,9 +110,17 @@ textarea {
   border-radius: 8px;
   resize: none;
 }
+
 .small {
   font-size: 14px;
   color: #666666;
+}
+
+#uploadStatus {
+  padding: 15px;
+  background: #f5f5f5;
+  border-radius: 8px;
+  margin-top: 20px;
 }
 </style>
 </head>
@@ -109,7 +131,17 @@ textarea {
 
 <script>
 
+// ==================================
+// BACKEND CONNECTION
+// ==================================
+
+const backendURL =
+"https://script.google.com/macros/s/AKfycbyIcF-_Ft6Chsq-20YPM8NHNoujIK45g0A6_O86I1O4NHHhsVoPn9j9bh9q6gfFrPRnOw/exec";
+
+
+// ==================================
 // EXPERIMENT SETTINGS
+// ==================================
 
 const category = "Animal";
 
@@ -147,9 +179,12 @@ document.addEventListener("visibilitychange", () => {
 });
 
 
+// ==================================
 // STEP 1: ETHICS AND CONSENT
+// ==================================
 
 function showConsent() {
+
   app.innerHTML = `
     <h1>Participant Information and Consent</h1>
 
@@ -164,59 +199,75 @@ function showConsent() {
       <h2>What will I be asked to do?</h2>
 
       <p>You will complete a short word memory task.
-      The task will take approximately two to three
-      minutes, including reading the instructions.</p>
+      The experiment will take approximately two to
+      three minutes, including reading the instructions.</p>
 
       <h2>Voluntary participation</h2>
 
       <p>Your participation is entirely voluntary.
-      You may stop the experiment at any time before
-      submitting your response by closing this page,
+      You may stop the experiment before your
+      response is submitted by closing this page,
       without giving a reason.</p>
 
-      <h2>Privacy and data</h2>
+      <h2>Privacy and data collection</h2>
 
       <p>Please do not provide your name or other
       identifying information. Your responses will
-      be recorded using a participant code and will
-      be used for the coursework project.</p>
+      be recorded using a participant code.</p>
 
-      <p>This demonstration stores your response
-      temporarily in the browser. Your result can
-      be downloaded and provided to the researchers.</p>
+      <p>At the end of the task, your responses will
+      be automatically transferred to a Google Sheets
+      spreadsheet for coursework research analysis.
+      This includes the words you enter, their order,
+      your recall performance and whether you leave
+      the experiment page during the task.</p>
+
+      <p>Access to the research data will be restricted
+      to authorised members of the research team.</p>
 
       <h2>Consent</h2>
 
       <p>By ticking the box below, you confirm that
       you are aged 18 or above, have read and understood
-      the information, and voluntarily agree to
-      participate in this study.</p>
+      the information, and voluntarily agree to participate.</p>
 
     </div>
 
     <label class="consent">
-      <input type="checkbox" id="consentBox"
-      onchange="checkConsent()">
-      <span>I have read and understood the information
-      above and agree to participate in this study.</span>
+
+      <input type="checkbox"
+        id="consentBox"
+        onchange="checkConsent()">
+
+      <span>
+        I have read and understood the information
+        above and agree to participate in this study.
+      </span>
+
     </label>
 
-    <button id="continueButton" disabled
+    <button id="continueButton"
+      disabled
       onclick="showInstructions()">
-      I Agree – Continue
+      I Agree - Continue
     </button>
   `;
 }
 
 function checkConsent() {
+
   document.getElementById("continueButton").disabled =
     !document.getElementById("consentBox").checked;
+
 }
 
 
+// ==================================
 // STEP 2: INSTRUCTIONS
+// ==================================
 
 function showInstructions() {
+
   app.innerHTML = `
     <h1>Experiment Instructions</h1>
 
@@ -226,36 +277,36 @@ function showInstructions() {
       a category, followed by a series of English words
       belonging to that category.</p>
 
-      <p>Please follow the instructions below:</p>
-
       <ol>
+
         <li>Read the category shown on the screen.</li>
 
-        <li>Look carefully at each word. Each word
-        will appear for 1.5 seconds before the next
-        word is displayed automatically.</li>
+        <li>Each word will appear for 1.5 seconds
+        before the next word is displayed automatically.</li>
 
         <li>Try to remember as many words as possible.</li>
 
         <li>After the final word, you will have
         60 seconds to type the words you remember.</li>
 
-        <li>You do not need to recall the words in
-        their original order.</li>
+        <li>You do not need to recall the words
+        in their original order.</li>
+
       </ol>
 
       <p>Please do not take notes, take screenshots,
-      use translation tools, or receive help from
-      others during the experiment.</p>
+      use translation tools or receive help from others.</p>
 
       <p>Please remain on this page until the
       experiment is complete.</p>
 
     </div>
 
-    <p>Enter your participant code:</p>
+    <p>Enter your assigned participant code:</p>
 
-    <input type="text" id="participant"
+    <input type="text"
+      id="participant"
+      maxlength="40"
       placeholder="e.g. P001"
       autocomplete="off">
 
@@ -272,16 +323,20 @@ function showInstructions() {
 }
 
 
+// ==================================
 // STEP 3: CATEGORY CUE
+// ==================================
 
 function startExperiment() {
 
   participantID =
     document.getElementById("participant").value.trim();
 
-  if (!participantID) {
-    alert("Please enter your participant code.");
+  if (!/^[a-zA-Z0-9_-]{1,40}$/.test(participantID)) {
+
+    alert("Please enter a valid participant code, such as P001.");
     return;
+
   }
 
   activeExperiment = true;
@@ -295,28 +350,35 @@ function startExperiment() {
   `;
 
   setTimeout(showFixation, categoryDuration);
+
 }
 
 
+// ==================================
 // FIXATION CROSS
+// ==================================
 
 function showFixation() {
+
   app.innerHTML = '<div class="stimulus">+</div>';
 
   setTimeout(showWord, 1000);
+
 }
 
 
+// ==================================
 // STEP 4: WORD PRESENTATION
+// ==================================
 
 function showWord() {
 
   if (currentIndex < words.length) {
 
-    app.innerHTML =
-      '<div class="stimulus">' +
-      words[currentIndex] +
-      '</div>';
+    app.innerHTML = '<div class="stimulus"></div>';
+
+    app.firstElementChild.textContent =
+      words[currentIndex];
 
     currentIndex++;
 
@@ -327,14 +389,18 @@ function showWord() {
     startRecall();
 
   }
+
 }
 
 
+// ==================================
 // STEP 5: FREE RECALL
+// ==================================
 
 function startRecall() {
 
   app.innerHTML = `
+
     <div id="timer">01:00</div>
 
     <h1>Word Recall</h1>
@@ -347,6 +413,7 @@ function startRecall() {
     or new line.</p>
 
     <textarea id="answers"
+      maxlength="10000"
       placeholder="Type the words you remember here..."
       spellcheck="false"
       autocomplete="off"
@@ -357,11 +424,21 @@ function startRecall() {
       Your response will be submitted automatically
       when the time is up.
     </p>
+
   `;
 
   deadline = performance.now() + recallDuration;
 
-  document.getElementById("answers").focus();
+  const answerBox = document.getElementById("answers");
+
+  answerBox.focus();
+
+  answerBox.addEventListener("beforeinput", event => {
+    if (performance.now() >= deadline) {
+      event.preventDefault();
+      submitAnswers();
+    }
+  });
 
   countdown = setInterval(() => {
 
@@ -380,14 +457,19 @@ function startRecall() {
       minutes + ":" + seconds;
 
     if (remaining === 0) {
+
       submitAnswers();
+
     }
 
   }, 50);
+
 }
 
 
-// STEP 6: RECORD RESULTS
+// ==================================
+// STEP 6: PROCESS RESULTS
+// ==================================
 
 function submitAnswers() {
 
@@ -418,59 +500,214 @@ function submitAnswers() {
   const repetitions =
     answers.length - unique.length;
 
+  const positions =
+    correct.map(w => words.indexOf(w) + 1);
+
+  let absoluteCorrect = 0;
+
+  answers.forEach((word, index) => {
+    if (word === words[index]) {
+      absoluteCorrect++;
+    }
+  });
+
+  let correctPairs = 0;
+  let totalPairs = 0;
+
+  for (let i = 0; i < positions.length; i++) {
+
+    for (let j = i + 1; j < positions.length; j++) {
+
+      totalPairs++;
+
+      if (positions[i] < positions[j]) {
+        correctPairs++;
+      }
+
+    }
+
+  }
+
+  const relativeAccuracy =
+    totalPairs > 0
+      ? correctPairs / totalPairs
+      : null;
+
+  const dp = new Array(positions.length).fill(1);
+
+  for (let i = 0; i < positions.length; i++) {
+
+    for (let j = 0; j < i; j++) {
+
+      if (positions[i] > positions[j]) {
+
+        dp[i] = Math.max(dp[i], dp[j] + 1);
+
+      }
+
+    }
+
+  }
+
+  const longestOrdered =
+    dp.length ? Math.max(...dp) : 0;
+
   result = {
+
     participantID: participantID,
+
     consent: true,
+
     condition: "Categorised",
+
     category: category,
+
     timestamp: new Date().toISOString(),
+
     presentedWords: words,
+
     wordDurationMs: wordDuration,
+
     recallDurationMs: recallDuration,
+
     rawResponse: raw,
+
     responseOrder: answers,
+
+    originalPositionSequence: positions,
+
     correctRecalls: correct,
+
     correctCount: correct.length,
+
     intrusions: intrusions,
+
     intrusionCount: intrusions.length,
+
     omittedWords: missed,
+
     omissionCount: missed.length,
+
     repetitionCount: repetitions,
+
     totalWords: words.length,
+
+    recallAccuracy: correct.length / words.length,
+
+    absolutePositionCount: absoluteCorrect,
+
+    relativeOrderAccuracy: relativeAccuracy,
+
+    longestOrderedSubsequence: longestOrdered,
+
     tabSwitches: tabSwitches
+
   };
 
   showThankYou();
+
+  uploadResult();
+
 }
 
 
-// THANK YOU PAGE
+// ==================================
+// STEP 7: THANK YOU PAGE
+// ==================================
 
 function showThankYou() {
 
   app.innerHTML = `
+
     <h1>Experiment Complete</h1>
 
     <h2>Thank you for your participation!</h2>
 
     <p>You have completed the word memory task.</p>
 
-    <p>Please download your response file and
-    provide it to the researcher.</p>
+    <div id="uploadStatus">
 
-    <button onclick="downloadResult()">
-      Download My Response
-    </button>
+      Saving your response. Please keep this page open.
+
+    </div>
 
     <p class="small">
-      You may close this page after downloading
-      your response.
+      You may download a backup copy of your response
+      if automatic saving cannot be confirmed.
     </p>
+
+    <button onclick="downloadResult()">
+      Download Response Backup
+    </button>
+
   `;
+
 }
 
 
-// DOWNLOAD DATA
+// ==================================
+// STEP 8: AUTOMATIC DATA UPLOAD
+// ==================================
+
+async function uploadResult() {
+
+  const status =
+    document.getElementById("uploadStatus");
+
+  try {
+
+    const response = await fetch(backendURL, {
+
+      method: "POST",
+
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+
+      body: JSON.stringify(result),
+
+      redirect: "follow"
+
+    });
+
+    if (!response.ok) {
+
+      throw new Error("Upload failed");
+
+    }
+
+    const confirmation = await response.json();
+
+    if (confirmation.success !== true) {
+
+      throw new Error("Saving was not confirmed");
+
+    }
+
+    status.style.color = "#166534";
+
+    status.style.background = "#e8f5e9";
+
+    status.textContent =
+      "Your response has been saved successfully. You may now close this page.";
+
+  } catch (error) {
+
+    status.style.color = "#92400e";
+
+    status.style.background = "#fff4e5";
+
+    status.textContent =
+      "Automatic saving could not be confirmed. Please download your response backup and contact the researcher.";
+
+  }
+
+}
+
+
+// ==================================
+// BACKUP DOWNLOAD
+// ==================================
 
 function downloadResult() {
 
@@ -492,10 +729,13 @@ function downloadResult() {
   link.click();
 
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+
 }
 
 
+// ==================================
 // OPEN EXPERIMENT
+// ==================================
 
 showConsent();
 
