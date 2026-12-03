@@ -1,0 +1,505 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Memory Experiment</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #ffffff;
+  color: #222222;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+#app {
+  width: 92%;
+  max-width: 720px;
+  padding: 30px;
+  text-align: center;
+}
+h1 {
+  font-size: 30px;
+  margin-bottom: 25px;
+}
+h2 {
+  font-size: 23px;
+}
+p, li {
+  font-size: 17px;
+  line-height: 1.7;
+}
+.information {
+  text-align: left;
+}
+button {
+  background: #222222;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  padding: 14px 30px;
+  font-size: 17px;
+  cursor: pointer;
+  margin-top: 20px;
+}
+button:disabled {
+  background: #cccccc;
+  cursor: not-allowed;
+}
+.consent {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  text-align: left;
+  padding: 18px;
+  background: #f5f5f5;
+  border-radius: 8px;
+  margin-top: 25px;
+  line-height: 1.6;
+}
+input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+input[type="text"] {
+  width: 100%;
+  max-width: 300px;
+  padding: 12px;
+  font-size: 17px;
+  border: 1px solid #aaaaaa;
+  border-radius: 6px;
+}
+.stimulus {
+  font-size: 64px;
+  font-weight: 400;
+}
+#timer {
+  font-size: 40px;
+  font-variant-numeric: tabular-nums;
+}
+textarea {
+  width: 100%;
+  height: 220px;
+  padding: 18px;
+  font-size: 21px;
+  line-height: 1.6;
+  border: 1px solid #999999;
+  border-radius: 8px;
+  resize: none;
+}
+.small {
+  font-size: 14px;
+  color: #666666;
+}
+</style>
+</head>
+
+<body>
+
+<div id="app"></div>
+
+<script>
+
+// EXPERIMENT SETTINGS
+
+const category = "Animal";
+
+const words = [
+  "cat",
+  "dog",
+  "fish",
+  "pig",
+  "wolf",
+  "lion",
+  "tiger",
+  "duck",
+  "bee"
+];
+
+const wordDuration = 1500;
+const categoryDuration = 3000;
+const recallDuration = 60000;
+
+const app = document.getElementById("app");
+
+let participantID = "";
+let currentIndex = 0;
+let deadline;
+let countdown;
+let submitted = false;
+let result;
+let tabSwitches = 0;
+let activeExperiment = false;
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && activeExperiment) {
+    tabSwitches++;
+  }
+});
+
+
+// STEP 1: ETHICS AND CONSENT
+
+function showConsent() {
+  app.innerHTML = `
+    <h1>Participant Information and Consent</h1>
+
+    <div class="information">
+
+      <h2>About the study</h2>
+
+      <p>This study investigates how people remember
+      English words. It is conducted as part of a
+      university coursework project.</p>
+
+      <h2>What will I be asked to do?</h2>
+
+      <p>You will complete a short word memory task.
+      The task will take approximately two to three
+      minutes, including reading the instructions.</p>
+
+      <h2>Voluntary participation</h2>
+
+      <p>Your participation is entirely voluntary.
+      You may stop the experiment at any time before
+      submitting your response by closing this page,
+      without giving a reason.</p>
+
+      <h2>Privacy and data</h2>
+
+      <p>Please do not provide your name or other
+      identifying information. Your responses will
+      be recorded using a participant code and will
+      be used for the coursework project.</p>
+
+      <p>This demonstration stores your response
+      temporarily in the browser. Your result can
+      be downloaded and provided to the researchers.</p>
+
+      <h2>Consent</h2>
+
+      <p>By ticking the box below, you confirm that
+      you are aged 18 or above, have read and understood
+      the information, and voluntarily agree to
+      participate in this study.</p>
+
+    </div>
+
+    <label class="consent">
+      <input type="checkbox" id="consentBox"
+      onchange="checkConsent()">
+      <span>I have read and understood the information
+      above and agree to participate in this study.</span>
+    </label>
+
+    <button id="continueButton" disabled
+      onclick="showInstructions()">
+      I Agree – Continue
+    </button>
+  `;
+}
+
+function checkConsent() {
+  document.getElementById("continueButton").disabled =
+    !document.getElementById("consentBox").checked;
+}
+
+
+// STEP 2: INSTRUCTIONS
+
+function showInstructions() {
+  app.innerHTML = `
+    <h1>Experiment Instructions</h1>
+
+    <div class="information">
+
+      <p>In this experiment, you will first be shown
+      a category, followed by a series of English words
+      belonging to that category.</p>
+
+      <p>Please follow the instructions below:</p>
+
+      <ol>
+        <li>Read the category shown on the screen.</li>
+
+        <li>Look carefully at each word. Each word
+        will appear for 1.5 seconds before the next
+        word is displayed automatically.</li>
+
+        <li>Try to remember as many words as possible.</li>
+
+        <li>After the final word, you will have
+        60 seconds to type the words you remember.</li>
+
+        <li>You do not need to recall the words in
+        their original order.</li>
+      </ol>
+
+      <p>Please do not take notes, take screenshots,
+      use translation tools, or receive help from
+      others during the experiment.</p>
+
+      <p>Please remain on this page until the
+      experiment is complete.</p>
+
+    </div>
+
+    <p>Enter your participant code:</p>
+
+    <input type="text" id="participant"
+      placeholder="e.g. P001"
+      autocomplete="off">
+
+    <br>
+
+    <button onclick="startExperiment()">
+      Begin Experiment
+    </button>
+
+    <p class="small">
+      Only begin when you are ready.
+    </p>
+  `;
+}
+
+
+// STEP 3: CATEGORY CUE
+
+function startExperiment() {
+
+  participantID =
+    document.getElementById("participant").value.trim();
+
+  if (!participantID) {
+    alert("Please enter your participant code.");
+    return;
+  }
+
+  activeExperiment = true;
+  currentIndex = 0;
+  tabSwitches = 0;
+  submitted = false;
+
+  app.innerHTML = `
+    <p>The category is:</p>
+    <div class="stimulus">${category}</div>
+  `;
+
+  setTimeout(showFixation, categoryDuration);
+}
+
+
+// FIXATION CROSS
+
+function showFixation() {
+  app.innerHTML = '<div class="stimulus">+</div>';
+
+  setTimeout(showWord, 1000);
+}
+
+
+// STEP 4: WORD PRESENTATION
+
+function showWord() {
+
+  if (currentIndex < words.length) {
+
+    app.innerHTML =
+      '<div class="stimulus">' +
+      words[currentIndex] +
+      '</div>';
+
+    currentIndex++;
+
+    setTimeout(showWord, wordDuration);
+
+  } else {
+
+    startRecall();
+
+  }
+}
+
+
+// STEP 5: FREE RECALL
+
+function startRecall() {
+
+  app.innerHTML = `
+    <div id="timer">01:00</div>
+
+    <h1>Word Recall</h1>
+
+    <p>Please type as many words as you can
+    remember from the previous list.</p>
+
+    <p>You may enter the words in any order.
+    Separate each word with a space, comma
+    or new line.</p>
+
+    <textarea id="answers"
+      placeholder="Type the words you remember here..."
+      spellcheck="false"
+      autocomplete="off"
+      autocorrect="off"
+      autocapitalize="off"></textarea>
+
+    <p class="small">
+      Your response will be submitted automatically
+      when the time is up.
+    </p>
+  `;
+
+  deadline = performance.now() + recallDuration;
+
+  document.getElementById("answers").focus();
+
+  countdown = setInterval(() => {
+
+    const remaining = Math.max(
+      0,
+      Math.ceil((deadline - performance.now()) / 1000)
+    );
+
+    const minutes =
+      String(Math.floor(remaining / 60)).padStart(2, "0");
+
+    const seconds =
+      String(remaining % 60).padStart(2, "0");
+
+    document.getElementById("timer").textContent =
+      minutes + ":" + seconds;
+
+    if (remaining === 0) {
+      submitAnswers();
+    }
+
+  }, 50);
+}
+
+
+// STEP 6: RECORD RESULTS
+
+function submitAnswers() {
+
+  if (submitted) return;
+
+  submitted = true;
+  activeExperiment = false;
+
+  clearInterval(countdown);
+
+  const raw =
+    document.getElementById("answers").value;
+
+  const answers =
+    raw.toLowerCase().match(/[a-z]+/g) || [];
+
+  const unique = [...new Set(answers)];
+
+  const correct =
+    unique.filter(w => words.includes(w));
+
+  const intrusions =
+    unique.filter(w => !words.includes(w));
+
+  const missed =
+    words.filter(w => !unique.includes(w));
+
+  const repetitions =
+    answers.length - unique.length;
+
+  result = {
+    participantID: participantID,
+    consent: true,
+    condition: "Categorised",
+    category: category,
+    timestamp: new Date().toISOString(),
+    presentedWords: words,
+    wordDurationMs: wordDuration,
+    recallDurationMs: recallDuration,
+    rawResponse: raw,
+    responseOrder: answers,
+    correctRecalls: correct,
+    correctCount: correct.length,
+    intrusions: intrusions,
+    intrusionCount: intrusions.length,
+    omittedWords: missed,
+    omissionCount: missed.length,
+    repetitionCount: repetitions,
+    totalWords: words.length,
+    tabSwitches: tabSwitches
+  };
+
+  showThankYou();
+}
+
+
+// THANK YOU PAGE
+
+function showThankYou() {
+
+  app.innerHTML = `
+    <h1>Experiment Complete</h1>
+
+    <h2>Thank you for your participation!</h2>
+
+    <p>You have completed the word memory task.</p>
+
+    <p>Please download your response file and
+    provide it to the researcher.</p>
+
+    <button onclick="downloadResult()">
+      Download My Response
+    </button>
+
+    <p class="small">
+      You may close this page after downloading
+      your response.
+    </p>
+  `;
+}
+
+
+// DOWNLOAD DATA
+
+function downloadResult() {
+
+  const blob = new Blob(
+    [JSON.stringify(result, null, 2)],
+    {type: "application/json"}
+  );
+
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+
+  link.href = url;
+
+  link.download =
+    participantID.replace(/[^a-zA-Z0-9_-]/g, "_") +
+    "_categorised_animal.json";
+
+  link.click();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+
+// OPEN EXPERIMENT
+
+showConsent();
+
+</script>
+
+</body>
+</html>
